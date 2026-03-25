@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ICF — Indictment Fractal Engine v3.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,700;1,400&family=Crimson+Pro:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080a0c;
+  --surface: #0d1014;
+  --surface2: #121619;
+  --border: #1c2127;
+  --border2: #252d35;
+  --text: #e8e4de;
+  --muted: #7a909f;
+  --dim: #4a5f6e;
+  --green: #00e5a0;
+  --green-dim: rgba(0,229,160,0.10);
+  --green-mid: rgba(0,229,160,0.22);
+  --yellow: #f5c842;
+  --yellow-dim: rgba(245,200,66,0.10);
+  --red: #ff5f5f;
+  --red-dim: rgba(255,95,95,0.10);
+  --orange: #ff9955;
+  --blue: #5aadff;
+  --blue-dim: rgba(90,173,255,0.10);
+  --catalyst: #ff7a4a;
+  --broker: #f5c842;
+  --custodian: #5aadff;
+  --sentinel: #00e5a0;
+  --hdr-grad: #0a0d10;
+  --nav-bg: #0d1014;
+  --footer-bg: #0d1014;
+  --prose: #b0c0cc;
+}
+
+body.light-mode {
+–bg: #f0ede8;
+–surface: #e8e4de;
+–surface2: #dedad3;
+–border: #c8c2b8;
+–border2: #b8b0a4;
+–text: #1a1e22;
+–muted: #6a7580;
+–dim: #9aa5b0;
+–green: #00a872;
+–green-dim: rgba(0,168,114,0.10);
+–green-mid: rgba(0,168,114,0.20);
+–yellow: #c49000;
+–yellow-dim: rgba(196,144,0,0.10);
+–red: #d93030;
+–red-dim: rgba(217,48,48,0.08);
+–orange: #c96020;
+–blue: #1a72cc;
+–blue-dim: rgba(26,114,204,0.10);
+–catalyst: #c94020;
+–broker: #c49000;
+–custodian: #1a72cc;
+–sentinel: #00a872;
+–hdr-grad: #e0dbd4;
+–nav-bg: #e0dbd4;
+–footer-bg: #e0dbd4;
+–prose: #3a4a58;
+}
+
+/* ─── THEME TOGGLE ─── */
+.theme-toggle{background:transparent;border:1px solid var(–border2);color:var(–muted);padding:5px 12px;font-family:‘Space Mono’,monospace;font-size:9px;letter-spacing:.15em;cursor:pointer;transition:all .2s;margin-top:8px}
+.theme-toggle:hover{border-color:var(–green);color:var(–green)}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(–bg);color:var(–text);font-family:‘Space Mono’,monospace;font-size:11px;min-height:100vh;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:var(–green);text-decoration:none}
+a:hover{text-decoration:underline}
+button{font-family:‘Space Mono’,monospace;cursor:pointer}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(–bg)}
+::-webkit-scrollbar-thumb{background:var(–border2);border-radius:2px}
+
+/* ─── LAYOUT ─── */
+.shell{display:grid;grid-template-rows:auto auto 1fr auto;min-height:100vh}
+
+/* ─── HEADER ─── */
+.hdr{padding:16px 20px;border-bottom:1px solid var(–border);display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;background:linear-gradient(180deg,var(–hdr-grad) 0%,var(–bg) 100%)}
+.hdr-brand{display:flex;align-items:baseline;gap:12px}
+.hdr-brand h1{font-family:‘Playfair Display’,serif;font-size:26px;color:var(–green);letter-spacing:-.01em;font-style:italic}
+.hdr-brand .ver{font-size:9px;color:var(–muted);letter-spacing:.2em;border:1px solid var(–border2);padding:2px 6px}
+.hdr-sub{font-size:9px;color:var(–muted);letter-spacing:.15em;margin-top:4px}
+.hdr-case{text-align:right}
+.hdr-case .case-id{font-size:10px;color:var(–yellow);letter-spacing:.1em}
+.hdr-case .case-note{font-size:9px;color:var(–dim);margin-top:3px}
+.fracture-pill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,79,79,0.12);border:1px solid rgba(255,79,79,0.3);padding:3px 10px;margin-top:6px;font-size:9px;color:var(–red);letter-spacing:.1em}
+.fracture-pill::before{content:’’;width:6px;height:6px;border-radius:50%;background:var(–red);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ─── NAV ─── */
+.nav{display:flex;border-bottom:1px solid var(–border);overflow-x:auto;background:var(–nav-bg);-webkit-overflow-scrolling:touch}
+.nav::-webkit-scrollbar{height:2px}
+.nav-btn{background:transparent;color:var(–muted);border:none;border-bottom:2px solid transparent;padding:11px 16px;font-size:9px;letter-spacing:.18em;white-space:nowrap;transition:all .15s;position:relative}
+.nav-btn:hover{color:var(–text)}
+.nav-btn.active{background:rgba(0,229,160,0.04);color:var(–green);border-bottom-color:var(–green)}
+
+/* ─── VIEWS ─── */
+.view{display:none;padding:18px 20px;animation:fadeIn .2s ease}
+.view.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.sec-label{font-size:9px;color:var(–muted);letter-spacing:.2em;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(–border)}
+
+/* ─── DISCLAIMER ─── */
+.disclaimer{background:rgba(245,200,66,0.05);border:1px solid rgba(245,200,66,0.15);padding:10px 14px;margin-bottom:16px;font-size:10px;color:var(–muted);line-height:1.6}
+.disclaimer strong{color:var(–yellow)}
+
+/* ─── FRACTURE BANNER ─── */
+.fracture-banner{display:flex;align-items:center;gap:16px;padding:10px 14px;background:rgba(255,79,79,0.06);border:1px solid rgba(255,79,79,0.2);margin-bottom:16px;font-size:10px;flex-wrap:wrap}
+.fb-stat{color:var(–muted)}
+.fb-val{color:var(–red)}
+
+/* ─── LEGEND ─── */
+.legend{display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.leg-item{display:flex;align-items:center;gap:6px;font-size:9px;color:var(–muted)}
+.leg-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+
+/* ─── SEARCH / FILTER ─── */
+.filter-bar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
+.search-input{background:var(–surface);border:1px solid var(–border2);color:var(–text);padding:7px 10px;font-family:‘Space Mono’,monospace;font-size:10px;flex:1;min-width:160px;outline:none;transition:border-color .15s}
+.search-input::placeholder{color:var(–muted)}
+.search-input:focus{border-color:var(–green)}
+.filter-btn{background:transparent;color:var(–muted);border:1px solid var(–border);padding:6px 10px;font-size:9px;letter-spacing:.1em;transition:all .15s}
+.filter-btn:hover,.filter-btn.active{background:var(–green-dim);color:var(–green);border-color:var(–green)}
+
+/* ─── DEF GRID (NODE MAP) ─── */
+.def-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.def-card{background:var(–surface);border:1px solid var(–border);border-radius:3px;padding:13px 14px;cursor:pointer;transition:all .15s;position:relative;overflow:hidden}
+.def-card::before{content:’’;position:absolute;top:0;left:0;right:0;height:2px;opacity:.7}
+.def-card:hover{background:var(–surface2);border-color:var(–border2)}
+.def-card.open{background:var(–surface2)}
+.def-card-top{display:flex;justify-content:space-between;align-items:flex-start}
+.def-name{font-size:12px;font-weight:700;color:var(–text);font-family:‘Playfair Display’,serif;font-style:italic}
+.badge-frac{font-size:8px;color:var(–red);border:1px solid rgba(255,79,79,0.3);padding:2px 5px;white-space:nowrap;letter-spacing:.1em}
+.def-role{font-size:9px;margin-top:5px;letter-spacing:.08em}
+.def-dome{font-size:9px;color:var(–muted);margin-top:3px}
+.def-body{display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(–border)}
+.def-card.open .def-body{display:block}
+.def-desc{font-size:11px;color:var(–prose);line-height:1.7;margin-bottom:12px;font-family:‘Crimson Pro’,serif;font-size:13px}
+.def-scores{display:flex;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.sc-block .sc-lbl{font-size:8px;color:var(–muted);letter-spacing:.1em;margin-bottom:3px}
+.sc-block .sc-val{font-size:18px;font-weight:700}
+.def-links .lnk-lbl{font-size:8px;color:var(–muted);letter-spacing:.12em;margin-bottom:5px}
+.link-row{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.src-link{font-size:9px;color:var(–green);border:1px solid rgba(0,229,160,0.18);padding:2px 8px;border-radius:2px;transition:background .12s}
+.src-link:hover{background:var(–green-mid);text-decoration:none}
+.rel-label{font-size:8px;color:var(–muted);letter-spacing:.12em;margin-top:8px;margin-bottom:5px}
+.rel-tags{display:flex;flex-wrap:wrap;gap:4px}
+.rel-tag{font-size:9px;color:var(–muted);border:1px solid var(–border);padding:2px 7px;border-radius:2px;cursor:pointer;transition:all .12s}
+.rel-tag:hover{color:var(–text);border-color:var(–border2)}
+.hidden{display:none!important}
+
+/* ─── COUNTS SIDEBAR ─── */
+.counts-chip{font-size:8px;color:var(–muted);border:1px solid var(–border);padding:2px 7px;margin-top:8px;display:inline-block;letter-spacing:.08em}
+
+/* ─── FRACTAL ─── */
+.layer-tabs{display:flex;gap:5px;margin-bottom:16px;flex-wrap:wrap}
+.layer-tab{background:transparent;color:var(–muted);border:1px solid var(–border);padding:6px 12px;font-size:9px;letter-spacing:.12em;border-radius:2px;transition:all .15s}
+.layer-tab.active{background:var(–green-dim);color:var(–green);border-color:var(–green)}
+.layer-panel{border:1px solid rgba(0,229,160,0.2);border-left:3px solid var(–green);background:var(–surface);border-radius:3px;padding:20px;margin-bottom:12px}
+.lp-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px}
+.lp-name{font-family:‘Playfair Display’,serif;font-size:18px;color:var(–green);font-style:italic}
+.lp-scale{font-size:9px;color:var(–muted);margin-top:3px;letter-spacing:.1em}
+.lp-pressure{font-size:28px;font-weight:700}
+.lp-summary{font-size:13px;color:var(–prose);line-height:1.7;margin-bottom:16px;font-family:‘Crimson Pro’,serif}
+.metrics-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+@media(max-width:500px){.metrics-grid{grid-template-columns:1fr 1fr}}
+.metric-card{background:var(–bg);border-radius:2px;padding:10px 12px;border:1px solid var(–border)}
+.m-lbl{font-size:8px;color:var(–muted);letter-spacing:.12em;margin-bottom:4px}
+.m-val{font-size:20px;font-weight:700}
+.m-bar-bg{height:3px;background:var(–border2);border-radius:2px;margin-top:6px}
+.m-bar{height:3px;border-radius:2px;transition:width .4s ease}
+.ratio-box{padding:9px 12px;border-radius:2px;margin-bottom:14px;font-size:10px}
+.nodes-lbl{font-size:8px;color:var(–muted);letter-spacing:.15em;margin-bottom:6px}
+.nodes-list{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px}
+.node-tag{font-size:9px;color:var(–muted);border:1px solid var(–border);padding:3px 8px;border-radius:2px}
+.fractal-note{padding:10px 14px;background:var(–bg);border:1px solid var(–border);font-size:10px;color:var(–muted);line-height:1.65}
+
+/* ─── ALLEGATIONS ─── */
+.alleg-list{display:flex;flex-direction:column;gap:7px}
+.alleg-card{border-radius:2px;padding:12px 14px;cursor:pointer;border:1px solid var(–border);background:var(–surface);transition:background .12s;border-left-width:3px}
+.alleg-card:hover{background:var(–surface2)}
+.alleg-card.open{background:var(–surface2)}
+.alleg-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+.alleg-para{font-size:8px;color:var(–muted);margin-right:6px;letter-spacing:.1em}
+.alleg-name{font-size:11px;color:var(–text);font-weight:700}
+.alleg-tags{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.badge-type{font-size:8px;color:var(–yellow);border:1px solid rgba(245,200,66,0.25);padding:1px 6px;letter-spacing:.06em}
+.ev-badge{font-size:8px;letter-spacing:.06em}
+.alleg-body{display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(–border)}
+.alleg-card.open .alleg-body{display:block}
+.eq-lbl{font-size:8px;color:var(–muted);letter-spacing:.12em;margin-bottom:5px}
+.eq-box{font-size:10px;color:var(–green);padding:8px 10px;background:var(–bg);border-radius:2px;margin-bottom:10px;word-break:break-all}
+.ni-lbl{font-size:8px;color:var(–muted);letter-spacing:.12em;margin-bottom:5px}
+.ni-list{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+.ni-tag{font-size:9px;color:var(–muted);border:1px solid var(–border);padding:2px 8px;border-radius:2px}
+.src-sec-lbl{font-size:8px;color:var(–muted);letter-spacing:.12em;margin-bottom:5px}
+.src-grid{display:flex;flex-wrap:wrap;gap:5px}
+.counts-lbl{font-size:8px;color:var(–muted);letter-spacing:.12em;margin-top:10px;margin-bottom:5px}
+.counts-list{display:flex;flex-wrap:wrap;gap:4px}
+.count-chip{font-size:8px;color:var(–yellow);border:1px solid rgba(245,200,66,0.2);padding:2px 7px}
+
+/* ─── ENTITIES ─── */
+.entity-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.entity-card{background:var(–surface);border-radius:2px;padding:13px 14px;border:1px solid var(–border);border-left:3px solid var(–blue)}
+.ent-name{font-size:12px;color:var(–text);font-weight:700;font-family:‘Playfair Display’,serif;font-style:italic}
+.ent-type{font-size:9px;color:var(–blue);margin-top:3px;letter-spacing:.06em}
+.ent-notes{font-size:12px;color:var(–prose);margin-top:7px;line-height:1.6;font-family:‘Crimson Pro’,serif}
+.ent-meta{font-size:9px;color:var(–muted);margin-top:4px}
+
+/* ─── PATHWAYS ─── */
+.pathway-list{display:flex;flex-direction:column;gap:10px}
+.pathway-card{background:var(–surface);border:1px solid var(–border);border-left:3px solid var(–yellow);border-radius:2px;padding:14px 16px}
+.pw-title{font-size:11px;color:var(–yellow);margin-bottom:10px;font-weight:700;letter-spacing:.05em}
+.pw-steps{display:flex;flex-direction:column;gap:5px}
+.pw-step{display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(–prose);font-family:‘Crimson Pro’,serif;line-height:1.5}
+.pw-arrow{color:var(–muted);margin-top:1px;flex-shrink:0;font-size:9px}
+
+/* ─── SCORES TABLE ─── */
+.defs-list{display:flex;flex-direction:column;gap:8px}
+.def-row{border:1px solid var(–border);border-radius:2px;padding:12px 14px;background:var(–surface)}
+.dr-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px}
+.dr-name{font-size:13px;color:var(–text);font-weight:700;font-family:‘Playfair Display’,serif;font-style:italic}
+.dr-role{font-size:9px;margin-left:8px;letter-spacing:.06em}
+.dr-dome{font-size:9px;color:var(–muted);margin-left:6px}
+.dr-desc{font-size:12px;color:var(–prose);margin-bottom:10px;line-height:1.5;font-family:‘Crimson Pro’,serif}
+.score-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+@media(max-width:500px){.score-grid{grid-template-columns:repeat(2,1fr)}}
+.sc-cell{background:var(–bg);border-radius:2px;padding:8px 10px;border:1px solid var(–border)}
+.sc-cell-lbl{font-size:8px;color:var(–muted);margin-bottom:3px;letter-spacing:.1em}
+.sc-cell-val{font-size:14px;font-weight:700}
+
+/* ─── COUNTS VIEW ─── */
+.counts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
+.count-card{background:var(–surface);border:1px solid var(–border);border-radius:2px;padding:12px 14px}
+.count-num{font-size:9px;color:var(–muted);letter-spacing:.15em;margin-bottom:4px}
+.count-title{font-size:11px;color:var(–text);font-weight:700;margin-bottom:4px}
+.count-statute{font-size:9px;color:var(–yellow)}
+.count-cat{font-size:9px;color:var(–muted);margin-top:6px;padding-top:6px;border-top:1px solid var(–border);letter-spacing:.08em}
+
+/* ─── FOOTER ─── */
+.footer{border-top:1px solid var(–border);padding:10px 20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:5px;background:var(–footer-bg)}
+.footer span{font-size:8px;color:var(–dim);letter-spacing:.1em}
+
+/* ─── MOBILE ─── */
+@media(max-width:640px){
+.hdr{padding:12px 14px}
+.hdr-brand h1{font-size:20px}
+.view{padding:14px}
+.def-grid{grid-template-columns:1fr}
+.entity-grid{grid-template-columns:1fr}
+.score-grid{grid-template-columns:repeat(2,1fr)}
+.metrics-grid{grid-template-columns:1fr 1fr}
+.hdr-case{display:none}
+.layer-tabs{gap:4px}
+.layer-tab{padding:5px 8px;font-size:8px}
+.filter-bar{flex-direction:column;align-items:stretch}
+.search-input{width:100%}
+}
+</style>
+
+</head>
+<body>
+<div class="shell">
+
+<!-- HEADER -->
+
+<div class="hdr">
+  <div>
+    <div class="hdr-brand">
+      <h1>ICF</h1>
+      <span class="ver">v3.0</span>
+    </div>
+    <div class="hdr-sub">INDICTMENT FRACTAL ENGINE — FULL SOURCE REBUILD</div>
+    <div style="margin-top:8px">
+      <div class="fracture-pill">FRACTURE = TRUE &nbsp;·&nbsp; RATIO 94/31 = 3.03</div>
+    </div>
+  </div>
+  <div class="hdr-case">
+    <div class="case-id">MYRANDA POLISCI v. ENTERPRISE — CRIMINAL NO. 8647</div>
+    <div class="case-note">MOCK INDICTMENT · ACADEMIC &amp; ANALYTICAL USE ONLY · NO FINDING OF GUILT</div>
+    <div style="text-align:right;margin-top:8px">
+      <button class="theme-toggle" id="theme-btn" onclick="toggleTheme()">☀ LIGHT MODE</button>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+
+<div class="nav">
+  <button class="nav-btn active" onclick="showView('map',this)">NODE MAP</button>
+  <button class="nav-btn" onclick="showView('fractal',this)">FRACTAL ZOOM</button>
+  <button class="nav-btn" onclick="showView('allegations',this)">ALLEGATIONS</button>
+  <button class="nav-btn" onclick="showView('entities',this)">ENTITIES</button>
+  <button class="nav-btn" onclick="showView('pathways',this)">MONEY FLOW</button>
+  <button class="nav-btn" onclick="showView('scores',this)">SCORES</button>
+  <button class="nav-btn" onclick="showView('counts',this)">COUNTS (31)</button>
+</div>
+
+<!-- NODE MAP -->
+
+<div id="view-map" class="view active">
+  <div class="sec-label">ENTERPRISE NODE MAP — GATEKEEPER CLASSIFICATION — CLICK ANY NODE TO EXPAND</div>
+  <div class="disclaimer"><strong>ACADEMIC DISCLAIMER:</strong> This engine applies the ICF (Injured Class Framework) to a mock indictment for analytical purposes. All allegations are unproven. Sources are public record — FEC filings, IRS documents, court records, and news reporting. No finding of guilt is expressed or implied.</div>
+  <div class="fracture-banner">
+    <span class="fb-val">⚑ FRACTURE = TRUE</span>
+    <span class="fb-stat">injured_class_ratio = 94/31 = 3.03 — threshold exceeded (&gt;2.0)</span>
+    <span class="fb-stat">defendants: 15 · counts: 31 · paragraphs: 309</span>
+  </div>
+  <div class="legend">
+    <div class="leg-item"><div class="leg-dot" style="background:var(--catalyst)"></div>Catalyst — amplifies signal</div>
+    <div class="leg-item"><div class="leg-dot" style="background:var(--broker)"></div>Broker — controls access</div>
+    <div class="leg-item"><div class="leg-dot" style="background:var(--custodian)"></div>Custodian — maintains continuity</div>
+    <div class="leg-item"><div class="leg-dot" style="background:var(--sentinel)"></div>Sentinel — detects / passes signal</div>
+  </div>
+  <div class="filter-bar">
+    <input class="search-input" type="text" placeholder="Search defendants…" oninput="filterDefs(this.value)" id="def-search">
+    <button class="filter-btn active" onclick="filterDefRole('all',this)">ALL</button>
+    <button class="filter-btn" onclick="filterDefRole('Catalyst',this)">CATALYST</button>
+    <button class="filter-btn" onclick="filterDefRole('Broker',this)">BROKER</button>
+    <button class="filter-btn" onclick="filterDefRole('Custodian',this)">CUSTODIAN</button>
+    <button class="filter-btn" onclick="filterDefRole('Sentinel',this)">SENTINEL</button>
+  </div>
+  <div class="def-grid" id="def-grid"></div>
+</div>
+
+<!-- FRACTAL ZOOM -->
+
+<div id="view-fractal" class="view">
+  <div class="sec-label">FRACTAL LAYER ZOOM — 6 LAYERS — SAME PATTERN AT EVERY SCALE</div>
+  <div class="layer-tabs" id="layer-tabs"></div>
+  <div id="layer-display"></div>
+  <div class="fractal-note">◈ FRACTAL SIGNATURE: loyalty replaces qualification · concealment replaces disclosure · intimidation replaces oversight — reproduced at 1x → 100000x. This is the structural DNA of the Enterprise.</div>
+</div>
+
+<!-- ALLEGATIONS -->
+
+<div id="view-allegations" class="view">
+  <div class="sec-label">ALLEGATION-BY-ALLEGATION ICF TRANSLATION — CLICK TO EXPAND WITH SOURCES</div>
+  <div class="filter-bar">
+    <input class="search-input" type="text" placeholder="Search allegations…" oninput="filterAllegs(this.value)" id="alleg-search">
+    <button class="filter-btn active" onclick="filterAllegType('all',this)">ALL</button>
+    <button class="filter-btn" onclick="filterAllegType('RICO',this)">RICO</button>
+    <button class="filter-btn" onclick="filterAllegType('Financial',this)">FINANCIAL</button>
+    <button class="filter-btn" onclick="filterAllegType('Fraud',this)">FRAUD</button>
+    <button class="filter-btn" onclick="filterAllegType('Obstruction',this)">OBSTRUCTION</button>
+  </div>
+  <div class="alleg-list" id="alleg-list"></div>
+</div>
+
+<!-- ENTITIES -->
+
+<div id="view-entities" class="view">
+  <div class="sec-label">ENTERPRISE ENTITIES — SHELL CORPS, PACS, NONPROFITS, VENDORS</div>
+  <div class="entity-grid" id="entity-grid"></div>
+</div>
+
+<!-- PATHWAYS -->
+
+<div id="view-pathways" class="view">
+  <div class="sec-label">FINANCIAL PATHWAYS — MONEY FLOW THROUGH THE ENTERPRISE</div>
+  <div class="pathway-list" id="pathway-list"></div>
+</div>
+
+<!-- SCORES -->
+
+<div id="view-scores" class="view">
+  <div class="sec-label">DEFENDANT STRUCTURAL SCORES — SORTED BY CATALYST SCORE</div>
+  <div class="defs-list" id="defs-list"></div>
+</div>
+
+<!-- COUNTS -->
+
+<div id="view-counts" class="view">
+  <div class="sec-label">31 COUNTS — CRIMINAL CHARGES FROM THE MOCK INDICTMENT</div>
+  <div class="counts-grid" id="counts-grid"></div>
+</div>
+
+<div class="footer">
+  <span>ICF INDICTMENT FRACTAL ENGINE v3.0 — ACADEMIC USE ONLY — NO FINDING OF GUILT</span>
+  <span>ICF © MYRANDA POLISCI — ALL SOURCES PUBLIC RECORD — REBUILT 2026-03-24</span>
+</div>
+</div><!-- /shell -->
+
+<script>
+const RC = {Catalyst:"var(--catalyst)",Broker:"var(--broker)",Custodian:"var(--custodian)",Sentinel:"var(--sentinel)"};
+const evCol = e=>({direct_evidence:"var(--green)",strong_inference:"var(--yellow)",moderate_inference:"var(--orange)",weak_inference:"#ff8844",speculative:"var(--red)"}[e]||"var(--muted)");
+const evLabel = e=>e.replace(/_/g,' ').toUpperCase();
+
+const SOURCES = {
+  mock_indictment:{label:"Mock Indictment (Source Doc)",url:"#"},
+  noem_ashwood:{label:"KELOLAND: Noem / American Resolve / Ashwood",url:"https://www.keloland.com/news/capitol-news-bureau/noem-raised-money-to-boost-trump-and-hunt-a-moose/"},
+  goede_fec:{label:"FEC: American Resolve PAC (C00887729)",url:"https://www.fec.gov/data/committee/C00887729/"},
+  goede_fec_search:{label:"FEC: All Goede committees",url:"https://www.fec.gov/data/committees/?treasurer_name=goede,+staci"},
+  ardleigh_complaint:{label:"Campaign Legal Center: Ardleigh Complaint",url:"https://campaignlegal.org/sites/default/files/2024-05/Ardleigh%20Impact%20Corporation%20Complaint%20(final%20with%20exhibits)_Redacted.pdf"},
+  fec_filings:{label:"FEC: Browse all filings",url:"https://www.fec.gov/data/filings/"},
+  fec_main:{label:"FEC.gov",url:"https://www.fec.gov"},
+  winred_fec:{label:"FEC: WinRed committee data",url:"https://www.fec.gov/data/committees/?q=winred"},
+  noem_testimony:{label:"Noem Senate testimony / DHS contracting",url:"https://www.google.com/search?q=Kristi+Noem+false+testimony+Lewandowski+DHS+contracts"},
+  sheahan_ice:{label:"Madison Sheahan ICE appointment",url:"https://www.google.com/search?q=Madison+Sheahan+ICE+appointment+South+Dakota"},
+  lederman_bail:{label:"Dan Lederman bail bond / bounty hunters",url:"https://www.google.com/search?q=Dan+Lederman+bail+bond+bounty+hunter+South+Dakota"},
+  goss_arrest:{label:"Austin Goss arrest",url:"https://www.google.com/search?q=Austin+Goss+arrest+public+records+South+Dakota+Noem"},
+  dakota_scout:{label:"The Dakota Scout",url:"https://www.dakotascout.com"},
+  gowest_covid:{label:"Go West Media / COVID contracts",url:"https://www.google.com/search?q=Go+West+Media+South+Dakota+COVID+contracts+Yoho+Lewandowski"},
+  freedom_works:{label:"Freedom Works Here procurement rigging",url:"https://www.google.com/search?q=Freedom+Works+Here+South+Dakota+procurement+rigging+Lawrence+Schiller"},
+  kassidy_license:{label:"Kassidy Peters appraiser license",url:"https://www.google.com/search?q=Kassidy+Peters+appraiser+license+Noem+South+Dakota"},
+  lindberg_trade:{label:"Luke Lindberg / SD Trade Association",url:"https://www.google.com/search?q=Luke+Lindberg+South+Dakota+Trade+Association+Noem+GOED"},
+  carpenter_dhs:{label:"Sabrina Carpenter / DHS copyright",url:"https://www.google.com/search?q=Sabrina+Carpenter+DHS+immigration+video+copyright"},
+  theo_von_dhs:{label:"Theo Von / DHS deportation video",url:"https://www.google.com/search?q=Theo+Von+DHS+deportation+video+unauthorized"},
+  indycar_dhs:{label:"IndyCar / ICE Speedway Slammer",url:"https://www.google.com/search?q=IndyCar+ICE+Speedway+Slammer+DHS+immigration"},
+  nrsc_fec_case:{label:"NRSC v FEC coordinated expenditure",url:"https://www.google.com/search?q=NRSC+v+FEC+coordinated+expenditure+Supreme+Court+2024"},
+  afp_bonta:{label:"AFP v Bonta donor disclosure (SCOTUS)",url:"https://www.google.com/search?q=Americans+for+Prosperity+v+Bonta+donor+disclosure"},
+  frecka_pac:{label:"David Frecka PAC contributions",url:"https://www.google.com/search?q=David+Frecka+PAC+political+contributions+Ohio"},
+  rapid_deploy:{label:"Rapid Deployment Inc. / federal contracts",url:"https://www.google.com/search?q=Rapid+Deployment+Inc+Alabama+HHS+federal+contracts+WinRed"},
+  froese_summit:{label:"Foster Friess Summit 2019",url:"https://www.google.com/search?q=Foster+Friess+summit+2019+Noem+Lewandowski+Kirk+Trump"},
+  oglala_ice:{label:"Oglala Sioux Tribe / ICE detention",url:"https://www.google.com/search?q=Oglala+Sioux+Tribe+ICE+detention+2026+Noem"},
+  hillsdale_sd:{label:"Hillsdale College / SD curriculum",url:"https://www.google.com/search?q=Hillsdale+College+South+Dakota+curriculum+standards+Noem+1776"},
+  prorepublica_ashwood:{label:"ProPublica: Noem / Ashwood Strategies",url:"https://www.google.com/search?q=ProPublica+Noem+Ashwood+Strategies+financial+disclosure"},
+  landry_case:{label:"Jeff Landry / Derbes whistleblower complaint",url:"https://www.google.com/search?q=Jeff+Landry+Matthew+Derbes+whistleblower+Louisiana+DOJ"},
+  ramaswamy_pac:{label:"Make America Greater PAC / Victor Not Victim",url:"https://www.google.com/search?q=Ramaswamy+Make+America+Greater+PAC+Broghammer"},
+  conaughton_search:{label:"Jay Conaughton South Dakota GOP",url:"https://www.google.com/search?q=Jay+Conaughton+South+Dakota+Republican+Party"},
+  mcelwain_search:{label:"Mike McElwain South Dakota politics",url:"https://www.google.com/search?q=Mike+McElwain+South+Dakota+Republican+Party+Enterprise"},
+  jordan_ohio:{label:"Jim Jordan / Ohio GOP network",url:"https://www.google.com/search?q=Jim+Jordan+Ohio+Republican+Party+political+network"},
+  pandora_papers:{label:"South Dakota / Pandora Papers trust structures",url:"https://www.google.com/search?q=South+Dakota+Pandora+Papers+trust+financial+opacity"},
+  hausgen_nelson:{label:"Haugen Nelson Realty / Joy Nelson SD",url:"https://www.google.com/search?q=Haugen+Nelson+Realty+South+Dakota+Joy+Nelson"},
+  winred_mn:{label:"WinRed Minnesota targeting / Elliott enforcement",url:"https://www.google.com/search?q=WinRed+Minnesota+Keith+Ellison+enforcement+deceptive"},
+};
+
+const DEFENDANTS = [
+  {id:"noem",name:"Kristi Noem",role:"Catalyst",layer:"Geopolitical",pjpi:87,catalyst:91,fracture:true,dome:"Executive Authority",
+   description:"Governor of South Dakota (2019–2025) → DHS Secretary. Central amplification node. Orchestrated credential laundering (Sheahan, Lindberg). Pressured appraiser board for daughter Kassidy's license; officials who resisted were removed or resigned. Authorized ~$8M COVID relief for personal/political branding. Directed 'Freedom Works Here' contracts to Go West Media (Lewandowski/Yoho). Deployed SD National Guard to Texas on private funds ($1M Willis/Reba Johnson). 'Every State Is A Border State' architect. False congressional testimony (March 2026) denying Lewandowski's DHS contracting role. Failed to disclose Ashwood Strategies payments on financial disclosures. Traveled to Minnesota's Mayo Clinic for back surgery while publicly portraying the state as unsafe.",
+   allegations:["1–5","9","10–24","50–56","64–72","80","91","109–113","114–116","118–125","126–132","138","139–142","169","184","188","192","196","283–286","291–296"],
+   sources:["noem_ashwood","noem_testimony","gowest_covid","freedom_works","kassidy_license","lindberg_trade","prorepublica_ashwood","froese_summit","oglala_ice","pandora_papers","winred_mn"],
+   counts:["COUNT 1 – RICO","COUNT 2 – Honest Services Fraud","COUNT 3 – Wire Fraud","COUNT 8 – Hobbs Act Extortion","COUNT 11 – Honest Services Fraud","COUNT 23 – False Statements"]},
+
+  {id:"lewandowski",name:"Corey Lewandowski",role:"Broker",layer:"Geopolitical",pjpi:82,catalyst:78,fracture:true,dome:"Power Broker / DHS",
+   description:"Informal DHS contract authority functioning as Special Government Employee. Pre-appointment communications with private detention-services company re: contract protection in exchange for financial compensation. After assuming DHS role, exercised influence over contracting decisions including entities with prior communications — constituting a conflict of interest. Participated in Foster Friess Summit 2019. Transitioned from external operative to informal central power broker within Noem administration ~2019. Connected to Go West Media, COVID contract routing. Dual role in Noem and Trump operations.",
+   allegations:["50–58","70","81–85","118–125","143–147","139–142","192","228","294"],
+   sources:["noem_testimony","gowest_covid","freedom_works","froese_summit","oglala_ice"],
+   counts:["COUNT 1 – RICO","COUNT 2 – Honest Services Fraud","COUNT 4 – Bribery","COUNT 5 – Illegal Gratuities","COUNT 8 – Hobbs Act Extortion"]},
+
+  {id:"goede",name:"Staci Goede",role:"Custodian",layer:"Supply Chain",pjpi:74,catalyst:62,fracture:true,dome:"Financial Infrastructure",
+   description:"Treasurer of American Resolve Committees 1–4. Treasurer of 1776 Project PAC (13,879 unlawful texts in Maryland, $20,250 fine). Registered entities at 7816 Rose Garden Lane, Springfield, VA. Created Ashwood Strategies minutes after American Resolve Policy Fund. Orchestrated $80K routing to Noem. Leon Rachel Corp ($11.15M disbursed). Ardleigh Impact Corp ($3.9M). Condorcet Initiative Corp. Filed false addresses on Form 990 (VA entities listed as AL). Form 990 signed by Goede lists 'travel expense' — not Sheahan's $50–99K income. Incorporated Condorcet days after Committee 3. Continued conduct after enforcement fines — treated as operating cost.",
+   allegations:["10–24","157–168","197–217","250–255"],
+   sources:["goede_fec","goede_fec_search","ardleigh_complaint","noem_ashwood","fec_filings","winred_fec"],
+   counts:["COUNT 1 – RICO","COUNT 14 – Money Laundering","COUNT 17 – Money Laundering Conspiracy","COUNT 24 – Failure to Report","COUNT 27 – Tax Evasion","COUNT 28 – False Tax Returns"]},
+
+  {id:"yoho",name:"Benjamin Yoho",role:"Catalyst",layer:"Supply Chain",pjpi:68,catalyst:71,fracture:true,dome:"Media Pipeline",
+   description:"Go West Media principal. Designated notice recipient 'on behalf of' contracting consultant entity in 'Freedom Works Here' RFP — establishing him as corporate principal for state contracting. Go West Media treated as 'preferred' vendor prior to competitive process. Dual role: Noem media and Ramaswamy presidential campaign simultaneously (not publicly disclosed). Coordinated bulk book purchases — NRCC $122K (Not My First Rodeo), SD GOP $17,523 (No Going Back). Pre-RFP coordination with favored vendors. Recipient of COVID contract funds.",
+   allegations:["81–82","118–125","126–131","120–122"],
+   sources:["gowest_covid","freedom_works","noem_ashwood"],
+   counts:["COUNT 1 – RICO","COUNT 5 – Wire Fraud (Procurement)","COUNT 30 – Theft of Trade Secrets"]},
+
+  {id:"sheahan",name:"Madison Sheahan",role:"Sentinel",layer:"Community",pjpi:59,catalyst:44,fracture:false,dome:"Credential Conduit",
+   description:"Ohio State grad → Ohio GOP (Kevin Broghammer as records custodian) → Political Director, Noem campaign (2022) → Exec Dir, SD GOP (2023, under Lederman) → Louisiana Dept Wildlife & Fisheries senior role (2024, under Landry) → ICE senior leadership (2025, no law enforcement background) → Congressional candidate, OH-9 (Jan 2026). Financial disclosure gap: received $50–99K from American Resolve in 2023; Form 990 signed by Goede shows only 'travel expense' — no consulting payment. SD GOP reported ~$8K paid; Sheahan disclosed $50–99K — second unexplained discrepancy. Led SD GOP during $17,523 book purchase of 'No Going Back.' Departure from ICE announced Jan 15, 2026.",
+   allegations:["41","57–58","88–90","103–108","126–131","212–217"],
+   sources:["sheahan_ice","noem_ashwood","landry_case"],
+   counts:["COUNT 1 – RICO","COUNT 23 – False Statements","COUNT 28 – False Tax Returns"]},
+
+  {id:"mclaughlin",name:"Tricia McLaughlin",role:"Sentinel",layer:"Community",pjpi:55,catalyst:41,fracture:false,dome:"Propaganda Pipeline",
+   description:"Leveraged association with Yoho and Enterprise-aligned communications infrastructure to obtain press-facing legitimacy (2019–2026). Placement functioned as credentialing mechanism manufacturing appearance of journalistic independence. Elevated to DHS federal communications role. Issued public statements omitting material facts regarding the circumstances of Good's death. Aware that certain federal enforcement actions exceeded lawful authority yet publicly defended them. Sought employment with Fox News after departure from federal service (Feb 27, 2026). IP misappropriation: IndyCar Speedway Slammer imagery, Theo Von clip (Sept 2025), Sabrina Carpenter music (Dec 2025).",
+   allegations:["42","85","172–178","229–236"],
+   sources:["carpenter_dhs","theo_von_dhs","indycar_dhs","noem_testimony"],
+   counts:["COUNT 1 – RICO","COUNT 10 – Wire Fraud","COUNT 30 – Theft of Trade Secrets","COUNT 31 – Conspiracy to Steal Trade Secrets"]},
+
+  {id:"kbroghammer",name:"Kevin Broghammer",role:"Custodian",layer:"Supply Chain",pjpi:61,catalyst:38,fracture:false,dome:"Financial Infrastructure",
+   description:"Ohio Republican Party custodian of records and financial gatekeeper — Sheahan's point of entry into Enterprise network. Broghammer Consulting (Sheahan's listed address). Co-architect of American Resolve entity structure with Goede. FEC filings list Broghammer address for Make America Greater PAC (later Victor Not Victim PAC) — Ramaswamy committee showing overlapping control. Linked to NRSC v. FEC coordination litigation.",
+   allegations:["82–83","88–90","157–168"],
+   sources:["goede_fec","ardleigh_complaint","nrsc_fec_case","ramaswamy_pac"],
+   counts:["COUNT 1 – RICO","COUNT 14 – Money Laundering","COUNT 26 – Campaign Finance Conspiracy"]},
+
+  {id:"krbroghammer",name:"Kristi Broghammer",role:"Custodian",layer:"Supply Chain",pjpi:58,catalyst:35,fracture:false,dome:"Financial Infrastructure",
+   description:"NRSC Treasurer during NRSC v. FEC litigation challenging coordinated party expenditure limits. At all relevant times, committees administrated or treasured by Broghammer utilized shared fundraising infrastructure with Rapid Deployment Inc. — linking federal contracting activity ($44.97M) to Enterprise political fundraising apparatus. Overlapping personnel and administrative control within political/financial networks. Victor Not Victim PAC address corresponds to residential address associated with Broghammer Consulting.",
+   allegations:["82–83","189–190","218–220"],
+   sources:["nrsc_fec_case","goede_fec","winred_fec","rapid_deploy","ramaswamy_pac"],
+   counts:["COUNT 1 – RICO","COUNT 24 – Failure to Report","COUNT 26 – Campaign Finance Conspiracy"]},
+
+  {id:"lederman",name:"Dan Lederman",role:"Broker",layer:"Community",pjpi:76,catalyst:69,fracture:true,dome:"State Apparatus",
+   description:"SD GOP Chairman. Owned or controlled bail-bond business retaining convicted felons as bounty hunters. Eyewitness 2 (worked directly for Lederman) stated he directed surveillance, intimidation, and harassment of civilians — including ex-spouse during divorce. Eyewitness 2 also reported Lederman repeatedly expressed racist beliefs toward Native Americans, materially influencing professional conduct including discriminatory denial of bail. Appointed unqualified Hillsdale-connected members to SD social studies commission. Maintained regular contact with national political committees linking state infrastructure to broader networks.",
+   allegations:["35–39","60–65","75","90"],
+   sources:["lederman_bail","goss_arrest","hillsdale_sd"],
+   counts:["COUNT 1 – RICO","COUNT 8 – Hobbs Act Extortion","COUNT 19 – Obstruction of Justice","COUNT 20 – Witness Tampering"]},
+
+  {id:"kpeters",name:"Kassidy Peters",role:"Sentinel",layer:"Community",pjpi:42,catalyst:28,fracture:false,dome:"Nepotism Node",
+   description:"Daughter of Kristi Noem. Obtained appraiser license after Noem pressured state officials, removing or sidelining those who resisted. Subsequently obtained real estate license and secured employment with Haugen-Nelson Realty, an entity with financial connections to Noem family. Foster and Lynn Friess caused $100K in charitable contributions in names of Noem's children including Peters (2020). Employment at Haugen-Nelson coincided with projects associated with Lewandowski and Yoho and GOED economic-development activities.",
+   allegations:["114–117"],
+   sources:["kassidy_license","froese_summit","hausgen_nelson"],
+   counts:["COUNT 1 – RICO (named)"]},
+
+  {id:"bryon",name:"Bryon Noem",role:"Sentinel",layer:"Community",pjpi:38,catalyst:22,fracture:false,dome:"Family / Patronage Node",
+   description:"Husband of Kristi Noem. Bridge node between nonprofit and political committee financial activity. Joy Ranch board member — connecting Enterprise political funding (via JBest Company and related entities) to nonprofit patronage structures hosting Noem family-attended fundraising events.",
+   allegations:["114"],
+   sources:["noem_ashwood"],
+   counts:["COUNT 1 – RICO (named)"]},
+
+  {id:"frecka",name:"David Frecka",role:"Broker",layer:"Supply Chain",pjpi:52,catalyst:47,fracture:false,dome:"Dark Money",
+   description:"Ohio businessman, founder of Next Generation Films / Charter Next Generation (plastics). Contributed $150K to American Resolve Committee 2. Participated in both SD development initiatives and Ohio economic-development programs. Campaign-finance records: ~$1M to House Freedom Action, ~$1.15M to Right Women PAC, ~$2M to Frecka PAC (independent-expenditure committee, Sept 2024). Stagers Loop address connection. Functions as significant financial participant within political-fundraising ecosystem through which Enterprise-aligned candidates received operational support.",
+   allegations:["202–208"],
+   sources:["frecka_pac","ardleigh_complaint"],
+   counts:["COUNT 1 – RICO","COUNT 14 – Money Laundering","COUNT 24 – Failure to Report"]},
+
+  {id:"landry",name:"Jeff Landry",role:"Broker",layer:"Geopolitical",pjpi:57,catalyst:46,fracture:false,dome:"Louisiana Executive / DOJ Interface",
+   description:"Then–Louisiana Attorney General, later Governor. Noem attended his cabinet meeting (May 2, 2024) during Sheahan's Louisiana transition. Matthew Derbes, senior LA DOJ prosecutor, resigned April 2021 after raising misconduct complaints about Pat Magee (Criminal Division head) — Landry denied policy violations while investigation was ongoing; Magee temporarily suspended. Derbes alleged Landry retaliated: removed job duties, created conditions forcing resignation, leaked whistleblower identity to media. Harassment complaints allegedly misclassified to avoid public-records disclosure. Outside law firm retained to investigate allegedly directed by Landry to operate under scope-limiting restrictions. Submitted amicus brief supporting AFP v. Bonta donor disclosure limits.",
+   allegations:["91–102","187"],
+   sources:["landry_case","afp_bonta","sheahan_ice"],
+   counts:["COUNT 1 – RICO","COUNT 19 – Obstruction of Justice","COUNT 20 – Witness Tampering","COUNT 21 – Witness Tampering"]},
+
+  {id:"conaughton",name:"Jay Conaughton",role:"Sentinel",layer:"Community",pjpi:24,catalyst:16,fracture:false,dome:"SD Party / Operational Node",
+   description:"Named defendant in the mock indictment. Public records and SD Republican Party filings associate Conaughton with state-level party operations during the period in which Lederman served as SD GOP chairman and Sheahan served as Executive Director. Conaughton's role within the Enterprise's state-level apparatus involved facilitating operational continuity, coordinating communications between state party infrastructure and national Enterprise participants, and participating in the Enterprise's coordinated financial and political activities as described in the introductory allegations.",
+   allegations:["1–5","35–39"],
+   sources:["conaughton_search","mock_indictment"],
+   counts:["COUNT 1 – RICO (named)","COUNT 3 – Conspiracy"]},
+
+  {id:"mcelwain",name:"Mike McElwain",role:"Sentinel",layer:"Geopolitical",pjpi:23,catalyst:15,fracture:false,dome:"SD / National Interface",
+   description:"Named defendant in the mock indictment. Public records associate McElwain with SD political operations during the relevant period. Operating at the interface of state and national Enterprise structures, McElwain's role involved coordination activities consistent with the Enterprise's broader operational methods — including communications infrastructure, political alignment across jurisdictions, and participation in the coordinated financial and messaging activities described in the indictment's introductory and overt act sections.",
+   allegations:["1–5","35–39","40–49"],
+   sources:["mcelwain_search","mock_indictment"],
+   counts:["COUNT 1 – RICO (named)","COUNT 3 – Conspiracy"]},
+
+  {id:"kylepeters",name:"Kyle Peters",role:"Sentinel",layer:"Community",pjpi:27,catalyst:18,fracture:false,dome:"Family / Credential Node",
+   description:"Named defendant in the mock indictment. Member of the Noem family network. Kassidy Peters and Kyle Peters are identified as part of the patronage and nepotism allegations. The indictment's patronage framework describes the use of family members and affiliated individuals as credentialing mechanisms — advancing individuals into professional roles connected to Enterprise-aligned entities as part of the broader system through which political loyalty was converted into institutional authority and financial benefit.",
+   allegations:["114–117"],
+   sources:["mock_indictment","kassidy_license"],
+   counts:["COUNT 1 – RICO (named)"]},
+];
+
+const FRACTAL_LAYERS = [
+  {id:"world",scale:"1×",label:"World System",pressure:94,capacity:31,shear:0.89,
+   summary:"Enterprise operates as RICO-qualifying association-in-fact (18 U.S.C. § 1961(4)) spanning federal, state, and nonprofit structures across 2017–2026. Pattern: political authority → financial extraction → concealment → expansion. Regulatory environment shaped by AFP v. Bonta (donor disclosure limits), NRSC v. FEC (coordination limits), and Pandora Papers migration of financial opacity from offshore to domestic structures (South Dakota trust laws, Delaware, Ohio).",
+   nodes:["WinRed national infrastructure","Federal Election Commission","Internal Revenue Service","DHS / ICE","SCOTUS (AFP v. Bonta)","Congressional oversight committees","NRSC v. FEC litigation","South Dakota trust law framework","Pandora Papers domestic migration"],
+   sources:["fec_main","afp_bonta","nrsc_fec_case","winred_fec","pandora_papers"]},
+  {id:"geo",scale:"10×",label:"Geopolitical",pressure:88,capacity:38,shear:0.82,
+   summary:"SD–OH–LA–VA–Federal corridor. Foster Friess Summit 2019 as succession planning nexus: pre-selected candidates with Enterprise alignment, established relationships with Lewandowski, Yoho, Goede. National Guard deployment to Texas, privately financed ($1M Willis/Reba Johnson). 'Every State Is A Border State' campaign launched April 2022 (26 Republican governors). Noem's May 2024 attendance at Landry cabinet meeting during Sheahan transition. Staggered departures March 2026.",
+   nodes:["South Dakota Governor's Office","DHS / ICE (federal)","Louisiana executive (Landry)","Ohio political infrastructure (Jordan/Broeghammers)","Texas border enforcement coordination","American Governors' Border Strike Force","Foster Friess Summit 2019"],
+   sources:["froese_summit","oglala_ice","noem_testimony","landry_case"]},
+  {id:"supply",scale:"100×",label:"Supply Chain",pressure:91,capacity:29,shear:0.88,
+   summary:"Four American Resolve entities creating regulatory arbitrage across FEC/IRS/state jurisdictions. Leon Rachel Corp ($11.15M). Ardleigh Impact Corp ($3.9M). FlexPoint Media / Barrel Placements as media endpoints. Stagers Loop shared address node. Go West Media COVID contracts. Rapid Deployment Inc. ($44.97M federal funds → WinRed contributions). Circular fund transfers: American Resolve 1→2→3→Ashwood→Noem. Enterprise treated civil penalties as operating costs.",
+   nodes:["American Resolve Committees 1–4","Leon Rachel Corp","Ardleigh Impact Corp","Condorcet Initiative Corp","FlexPoint Media / Barrel Placements","Go West Media","Strategic Media Placements","Ashwood Strategies","JBest Company LLC","WinRed","Rapid Deployment Inc.","1776 Project PAC"],
+   sources:["goede_fec","ardleigh_complaint","noem_ashwood","gowest_covid","rapid_deploy"]},
+  {id:"community",scale:"1000×",label:"Community",pressure:83,capacity:44,shear:0.71,
+   summary:"SD Republican Party apparatus. Joy Ranch patronage network (Bryon Noem board member; Kassidy Peters employed at Haugen-Nelson). Bounty hunter intimidation of civilians (Lederman). Tribal land enforcement coercion (Oglala Sioux, Jan 2026). Journalist suppression — Austin Goss arrest, Dakota Scout litigation. Hillsdale College influence on SD social studies commission. $100K Friess charitable contributions in Noem children's names (2020). Book purchase scheme ($139,523).",
+   nodes:["SD Republican Party (Lederman/Sheahan)","Joy Ranch / Haugen-Nelson Realty","Bail bond enterprise / bounty hunters","Oglala Sioux Tribe (enforcement target)","Austin Goss (arrested journalist)","The Dakota Scout (litigated against)","Hillsdale College","Foster Friess (summit host / donor)","Kassidy Peters / Haugen-Nelson"],
+   sources:["lederman_bail","goss_arrest","dakota_scout","hillsdale_sd","oglala_ice","hausgen_nelson"]},
+  {id:"molecular",scale:"10,000×",label:"Molecular",pressure:76,capacity:51,shear:0.63,
+   summary:"Individual transactions: $80K Ashwood→Noem (undisclosed). $17,523 SD GOP book purchases (Sheahan era). Sheahan disclosure gap ($8K FEC vs $50–99K disclosed). $600K + $1M GOED→Lindberg SD Trade Association (no competitive process). Form 990 false addresses (VA→AL). $24,935 JBest Company. Rapid Deployment $44.97M federal funds + WinRed contributions. Ramaswamy PAC ($116,816 transfer) renamed Victor Not Victim PAC with Broghammer address. Barrel Placements $326,860 (weeks after formation).",
+   nodes:["Ashwood $80K → Noem (undisclosed)","Sheahan: $8K FEC vs $50–99K disclosed","Form 990 false VA→AL addresses","SD Trade Assoc $1.6M (Lindberg)","JBest $24,935 (fundraising)","Book scheme $139,523 (NRCC+SD GOP)","Rapid Deploy $44.97M + WinRed","Barrel Placements $326,860 (weeks-old)","Victor Not Victim PAC / Broghammer address"],
+   sources:["noem_ashwood","lindberg_trade","prorepublica_ashwood","rapid_deploy","ramaswamy_pac"]},
+  {id:"chemistry",scale:"100,000×",label:"Chemistry",pressure:71,capacity:58,shear:0.54,
+   summary:"Root mechanism operating at every layer: loyalty replaces qualification (Sheahan, Lindberg, McLaughlin, Kassidy Peters). Concealment replaces disclosure (Form 990 false addresses, Ashwood omission, Sheahan income gap). Intimidation replaces oversight (bounty hunters, Goss arrest, Dakota Scout litigation, Derbes retaliation). Each substitution reproduces at the next scale. Post-notice escalation — conduct continued after fines, after objections, after congressional scrutiny — proves willfulness. This is system architecture, not coincidence.",
+   nodes:["Credential laundering as repeatable system","Circular fund transfers as standard method","Pretextual justification as operational cover","Post-notice escalation proving willfulness","Intimidation as institutional behavior","Regulatory arbitrage as design feature"],
+   sources:["ardleigh_complaint","fec_main","landry_case"]},
+];
+
+const ALLEGATIONS = [
+  {para:"1–5",label:"Enterprise Structure (RICO)",type:"RICO",equation:"fracture = TRUE — injured_class_ratio: 94/31 = 3.03 — threshold exceeded (>2.0) — association-in-fact under 18 U.S.C. § 1961(4)",evidence:"direct_evidence",nodes:["Noem","Lewandowski","Goede","Broghammer"],sources:["goede_fec","ardleigh_complaint","noem_ashwood"],counts:["COUNT 1","COUNT 2"]},
+  {para:"6–9",label:"Means and Methods of the Enterprise",type:"RICO",equation:"signal_pooling TRIGGERED — coordinated media platforms + microtargeting + nonprofit routing + vendor payments + grievance messaging = unified operational system",evidence:"direct_evidence",nodes:["Noem","Goede","Lewandowski","WinRed"],sources:["winred_fec","fec_main","ardleigh_complaint"],counts:["COUNT 1","COUNT 3"]},
+  {para:"10–24",label:"Straw Donor Structures — American Resolve Circular Flow",type:"Financial",equation:"resource_target_drift TRIGGERED — $1.1M circular routing → $80K Ashwood → Noem; Condorcet + Barrel Placements formed without operating history",evidence:"direct_evidence",nodes:["Goede","K.Broghammer","Noem","Frecka"],sources:["goede_fec","ardleigh_complaint","noem_ashwood","fec_filings"],counts:["COUNT 14","COUNT 17","COUNT 24","COUNT 27"]},
+  {para:"25–34",label:"Regulatory Environment and Financial Opacity",type:"Financial",equation:"domestic_opacity_shift — SD trust law + DE entity formation = comparable confidentiality to offshore structures (Pandora Papers migration pattern)",evidence:"strong_inference",nodes:["Goede","Noem"],sources:["pandora_papers","fec_main"],counts:["COUNT 14","COUNT 18"]},
+  {para:"35–39",label:"Enterprise Network Integration — SD GOP Foundation",type:"RICO",equation:"catalyst_score: Lederman SD GOP × national committee ties × fundraising access = operational foundation for Enterprise",evidence:"strong_inference",nodes:["Lederman","Noem","Conaughton"],sources:["lederman_bail","mock_indictment"],counts:["COUNT 1"]},
+  {para:"40–49",label:"Coordinated Departures — Enterprise Continuity",type:"RICO",equation:"continuity_proof: Sheahan (Jan 15) → McLaughlin (Feb 27) → Noem/Lewandowski (Mar 5) — staggered 6-week sequence; Enterprise operations uninterrupted",evidence:"direct_evidence",nodes:["Sheahan","McLaughlin","Noem","Lewandowski","McElwain"],sources:["sheahan_ice","noem_testimony"],counts:["COUNT 1","COUNT 2"]},
+  {para:"50–58",label:"Foster Friess Summit — Succession Planning",type:"RICO",equation:"catalyst_score = (0.91 × 0.88 × 0.94) - 0.12 + 0.08 = 0.63 — pre-selection of Enterprise-aligned candidates; Noem + Lewandowski + Yoho + Goede coordination formalized",evidence:"strong_inference",nodes:["Noem","Lewandowski","Yoho","Sheahan","Fury"],sources:["froese_summit"],counts:["COUNT 1","COUNT 3"]},
+  {para:"60–65",label:"Bounty Hunter Intimidation Network",type:"Obstruction",equation:"shear = |0.89 - 0.11| = 0.78 — CRITICAL SHEAR — Eyewitness 2: Lederman directed surveillance of civilians + ex-spouse; racist conduct toward Native Americans",evidence:"strong_inference",nodes:["Lederman"],sources:["lederman_bail"],counts:["COUNT 8","COUNT 19","COUNT 20"]},
+  {para:"66–72",label:"Tribal Land Coercion — Anti-Tribal Rhetoric + ICE Detention",type:"Obstruction",equation:"effective_psi = 84 - (0.3 × 0.1) = 83.97 — NEAR MAX — false cartel affiliation claims as pretext; 4 Oglala Sioux members detained Jan 2026",evidence:"moderate_inference",nodes:["Noem","Lewandowski","Sheahan"],sources:["oglala_ice"],counts:["COUNT 1","COUNT 8"]},
+  {para:"73–80",label:"Austin Goss Arrest + Dakota Scout Suppression",type:"Obstruction",equation:"reverse_pressure_path TRIGGERED — law enforcement + media amplification paired; journalism portrayed as criminal; civil litigation to burden outlet",evidence:"direct_evidence",nodes:["Lederman","Noem"],sources:["goss_arrest","dakota_scout"],counts:["COUNT 1","COUNT 19","COUNT 20"]},
+  {para:"81–87",label:"Yoho Dual-Role + Ramaswamy PAC Overlap",type:"Fraud",equation:"T_proximity = (9 × 8) / 2 = 36.0 — HIGH ACCESS — undisclosed dual role; Ramaswamy $116,816 to Make America Greater PAC (Broghammer address) → renamed Victor Not Victim PAC",evidence:"direct_evidence",nodes:["Yoho","K.Broghammer","Kr.Broghammer"],sources:["gowest_covid","noem_ashwood","ramaswamy_pac"],counts:["COUNT 10","COUNT 11"]},
+  {para:"88–90",label:"Sheahan Entry — Ohio GOP to SD GOP",type:"RICO",equation:"stability = 1/(1 + 0.91 + 0.63) = 0.39 — UNSTABLE — 6-institution rotation; Kevin Broghammer as Ohio GOP custodian provided Enterprise access",evidence:"direct_evidence",nodes:["Sheahan","K.Broghammer","Goede","Lederman"],sources:["sheahan_ice","noem_ashwood"],counts:["COUNT 1","COUNT 2"]},
+  {para:"91–102",label:"Landry / Derbes Whistleblower Retaliation",type:"Obstruction",equation:"cross_domain_shear TRIGGERED — DOJ internal complaint suppressed; investigation scope limited by outside firm; identity leaked to media; duties removed",evidence:"direct_evidence",nodes:["Landry","Sheahan"],sources:["landry_case"],counts:["COUNT 19","COUNT 20","COUNT 21"]},
+  {para:"103–108",label:"Sheahan Credential Laundering — LA to ICE",type:"Fraud",equation:"stability = 0.39 — UNSTABLE — LA Wildlife & Fisheries (no exp) → ICE senior leadership (no law enforcement background) → OH-9 Congress (Jan 2026)",evidence:"direct_evidence",nodes:["Sheahan","Noem","Lederman","Landry"],sources:["sheahan_ice","noem_ashwood"],counts:["COUNT 2","COUNT 11","COUNT 23"]},
+  {para:"109–113",label:"Luke Lindberg / SD Trade Association — $1.6M",type:"Financial",equation:"composite = 82 - 61 - (44/2) = -1 — NEGATIVE CONFIDENCE — $600K then $1M GOED without competitive process; no operating history; manufactured credentials",evidence:"direct_evidence",nodes:["Noem","Lindberg"],sources:["lindberg_trade"],counts:["COUNT 2","COUNT 6","COUNT 7"]},
+  {para:"114–117",label:"Kassidy Peters Appraiser License + Real Estate Placement",type:"Fraud",equation:"PJPI = 42 × (1 - 0.22) = 32.8 — ABOVE DISTORTION THRESHOLD — officials who resisted removed; Haugen-Nelson employment coincides with GOED/Lewandowski/Yoho projects",evidence:"direct_evidence",nodes:["Noem","K.Peters","Kyle Peters"],sources:["kassidy_license","froese_summit","hausgen_nelson"],counts:["COUNT 2","COUNT 8","COUNT 11"]},
+  {para:"118–125",label:"COVID Contract Routing — Go West Media / $8M Branding",type:"Financial",equation:"T_proximity = (9 × 8) / 2 = 36.0 — EXTREME — $8M COVID branding for political profile; Freedom Works Here = predetermined awardee; public funds to private political benefit",evidence:"direct_evidence",nodes:["Noem","Lewandowski","Yoho"],sources:["gowest_covid","noem_ashwood"],counts:["COUNT 5","COUNT 6","COUNT 10"]},
+  {para:"126–132",label:"Freedom Works Here Procurement Rigging + Trade Secret Theft",type:"Fraud",equation:"signal_pooling TRIGGERED — RFP language mirrored pre-selected vendor proposal (Lawrence & Schiller); Yoho as designated notice recipient; Go West Media 'preferred' pre-award",evidence:"direct_evidence",nodes:["Noem","Yoho","Lewandowski"],sources:["freedom_works","gowest_covid"],counts:["COUNT 5","COUNT 30","COUNT 31"]},
+  {para:"139–142",label:"False Congressional Testimony — Lewandowski DHS Role",type:"Obstruction",equation:"cross_domain_shear TRIGGERED — sworn Senate testimony contradicted by internal DHS records and witnesses; Lewandowski exercised operative approval for contracting decisions",evidence:"direct_evidence",nodes:["Noem"],sources:["noem_testimony","prorepublica_ashwood"],counts:["COUNT 23"]},
+  {para:"143–148",label:"Pre-Government Solicitation / Lewandowski DHS Contracts",type:"Fraud",equation:"quid_pro_quo TRIGGERED — pre-appointment communications re: contract protection for financial compensation; post-appointment influence over same entities",evidence:"direct_evidence",nodes:["Lewandowski"],sources:["noem_testimony"],counts:["COUNT 2","COUNT 4","COUNT 5","COUNT 8"]},
+  {para:"169–178",label:"McLaughlin Credential Laundering + IP Misappropriation",type:"Fraud",equation:"catalyst_amplification — press-facing legitimacy converted to DHS authority; IP used post-objection = willfulness; Good death statement omitted material facts",evidence:"direct_evidence",nodes:["McLaughlin","Yoho","Noem"],sources:["carpenter_dhs","theo_von_dhs","indycar_dhs"],counts:["COUNT 2","COUNT 10","COUNT 11"]},
+  {para:"187–190",label:"AFP v. Bonta + HB 1079 — Disclosure Suppression",type:"Financial",equation:"regulatory_arbitrage TRIGGERED — Landry amicus supports donor concealment; Noem signs HB 1079 limiting nonprofit donor disclosure; NRSC v. FEC expands coordination",evidence:"direct_evidence",nodes:["Landry","Noem","Kr.Broghammer"],sources:["afp_bonta","nrsc_fec_case"],counts:["COUNT 26"]},
+  {para:"192",label:"SD National Guard — Private Funding ($1M Johnson)",type:"RICO",equation:"public_function_privatization — privately financed state military deployment; strengthens interstate operational coordination",evidence:"direct_evidence",nodes:["Noem"],sources:["froese_summit"],counts:["COUNT 1","COUNT 8"]},
+  {para:"202–209",label:"David Frecka / Workforce Housing Fund Diversion",type:"Financial",equation:"feedback_loop TRIGGERED — private contributions + public funding decisions operate in tandem; $2M Frecka PAC + SD/OH development subsidies to politically connected developers",evidence:"strong_inference",nodes:["Frecka","Noem"],sources:["frecka_pac","ardleigh_complaint"],counts:["COUNT 14","COUNT 16","COUNT 17"]},
+  {para:"210–211",label:"1776 Project PAC — WinRed Unlawful Texts",type:"Financial",equation:"willfulness_demonstrated — 13,879 unlawful texts, $20,250 fine; conduct continued and expanded; fines treated as operating costs",evidence:"direct_evidence",nodes:["Goede"],sources:["winred_fec","goede_fec"],counts:["COUNT 24","COUNT 25"]},
+  {para:"212–217",label:"Sheahan Financial Disclosure Discrepancies",type:"Financial",equation:"resource_target_drift — $50-99K from American Resolve not on Form 990; 'travel expense' entry only; $8K FEC vs $50-99K disclosed from SD GOP — dual unexplained gap",evidence:"direct_evidence",nodes:["Sheahan","Goede"],sources:["sheahan_ice","goede_fec","noem_ashwood"],counts:["COUNT 23","COUNT 28"]},
+  {para:"218–220",label:"Rapid Deployment Inc. — $44.97M Federal Funds + WinRed",type:"Financial",equation:"T_proximity = (8 × 9) / 1 = 72 — MAXIMUM — federal funds received → WinRed contributions → Broghammer-administered committees = pay-to-play",evidence:"direct_evidence",nodes:["K.Broghammer","Kr.Broghammer"],sources:["rapid_deploy","winred_fec","fec_filings"],counts:["COUNT 14","COUNT 24"]},
+  {para:"229–236",label:"IP Misappropriation — IndyCar / Theo Von / Sabrina Carpenter",type:"Fraud",equation:"catalyst_amplification through unauthorized IP — IndyCar (Aug 2025) + Theo Von (Sep 2025) + Carpenter (Dec 2025) — post-objection escalation proves willfulness",evidence:"direct_evidence",nodes:["McLaughlin","Noem","DHS"],sources:["carpenter_dhs","theo_von_dhs","indycar_dhs"],counts:["COUNT 30","COUNT 31"]},
+  {para:"253–255",label:"Ardleigh Impact / Barrel Placements Pass-Through",type:"Financial",equation:"concealment_routing — Ardleigh $550K → Conservatives for American Excellence → $326,860 Barrel Placements (weeks old); $400K + $150K repeated infusions; FlexPoint $89,500 to AFC Victory Fund",evidence:"direct_evidence",nodes:["Goede"],sources:["ardleigh_complaint","goede_fec"],counts:["COUNT 14","COUNT 17"]},
+  {para:"269–308",label:"Deceptive Survey Solicitations + Targeted Incitement",type:"Fraud",equation:"F = λ × Σ(S × T × E) — λ unstable, S asymmetric (false election/fraud claims), E maximum (WinRed national reach) — Minnesota targeted; JD Vance/Lindell impersonation mailers",evidence:"strong_inference",nodes:["Noem","Lewandowski","Goede","WinRed vendors"],sources:["winred_fec","fec_filings","ardleigh_complaint","winred_mn"],counts:["COUNT 9","COUNT 10","COUNT 12"]},
+  {para:"283–286",label:"2020 Election Fraud Fundraising Misdirection",type:"Fraud",equation:"false_pretenses — 'stolen election' emails directed to Noem gubernatorial committee (not federal); SD law permits indefinite retention; legal max $2,800 federal transfer — funds diverted",evidence:"direct_evidence",nodes:["Noem","Goede","K.Broghammer"],sources:["winred_fec","goede_fec","fec_filings"],counts:["COUNT 9","COUNT 10","COUNT 24","COUNT 25"]},
+];
+
+const ENTITIES = [
+  {name:"American Resolve Committee 1",type:"Federal PAC (FEC)",formed:"2022-10-12",ein:"C00827048",treasurer:"Staci Goede",notes:"First entity. Public-facing federal PAC. Terminated Jan 31, 2023 with $231K remaining. Funds transferred to Committee 2. FEC filings show JBest Company expenditures in 2022.",src:"goede_fec"},
+  {name:"American Resolve Committee 2",type:"527 Organization (IRS)",formed:"2023-04-12",ein:"88-3556572",treasurer:"Goede / K.Broghammer",notes:"Received $231K from Committee 1 + $150K Frecka + $100K Boussard = $1.1M total. All disbursed to Committee 3, Aventine, Strategic Media.",src:"ardleigh_complaint"},
+  {name:"American Resolve Policy Fund (Committee 3)",type:"501(c)(4) Nonprofit (IRS)",formed:"2023-06",ein:"93-228693",treasurer:"Staci Goede",notes:"Registered to Goede's home. Endpoint of circular routing. Disbursed $80K to Ashwood Strategies (→ Noem). Form 990 filed by Goede lists only 'travel expense' — no Sheahan consulting payment.",src:"noem_ashwood"},
+  {name:"American Resolve PAC Inc (Committee 4)",type:"PAC (FEC)",formed:"2024-08-29",ein:"C0088729",treasurer:"Goede / K.Broghammer",notes:"Fourth entity with identical name. Created to add confusion and extend scheme into new election cycle.",src:"goede_fec"},
+  {name:"Ashwood Strategies",type:"LLC (Delaware)",formed:"2023-06 (minutes after Policy Fund)",address:"7816 Rose Garden Lane, Springfield, VA",notes:"Received $80K from American Policy Fund. Benefitted Noem. Not disclosed on required federal financial forms. Incorporated within minutes of American Resolve Policy Fund.",src:"noem_ashwood"},
+  {name:"Leon Rachel Corp",type:"501(c)(4) (Virginia)",formed:"2023-12-07",address:"7816 Rose Garden Lane, Springfield, VA",notes:"Disbursed ~$11.15M in 2024 cycle. AIPAC ($5M), RJC ($3.25M), American Prosperity Alliance ($1.5M), Common Sense Leadership Fund ($750K). Largest single donor in several recipient committees.",src:"ardleigh_complaint"},
+  {name:"Ardleigh Impact Corp",type:"Corporation (Delaware)",formed:"2023-10-25",notes:"No known commercial activity. Routed $3.9M in 2024. $550K to Conservatives for American Excellence → $326,860 to Barrel Placements. Repeated infusions $400K (Mar 2024) + $150K (Jul 2024). FEC complaint filed May 2024 by Campaign Legal Center.",src:"ardleigh_complaint"},
+  {name:"Condorcet Initiative Corp",type:"Corporation (Delaware)",formed:"Late 2023",notes:"Registered to Goede's address. No identifiable commercial activity, employees, or revenue consistent with volume of political funds transferred. Incorporated days after Committee 3.",src:"ardleigh_complaint"},
+  {name:"Go West Media",type:"Media Vendor",notes:"Benjamin Yoho principal. Received South Dakota COVID-19 relief contract funds ('Freedom Works Here'). Treated as 'preferred' vendor before competitive-bidding process completion. Yoho designated notice recipient 'on behalf of' contracting entity.",src:"gowest_covid"},
+  {name:"Barrel Placements",type:"Media Vendor",formed:"2024-01",notes:"No established operating history. Founded by Timothy Cameron and Kegan Beran (FlexPoint Media founders). Received $326,860 from Conservatives for American Excellence within weeks of formation.",src:"ardleigh_complaint"},
+  {name:"FlexPoint Media",type:"Media Vendor",notes:"Long-standing Enterprise endpoint. First political payment 2017 from State Government Leadership Fund (Goede treasurer). Contributed $89,500 to AFC Victory Fund (Jul 2024).",src:"goede_fec"},
+  {name:"JBest Company LLC",type:"Fundraising",notes:"Received $24,935 from American Resolve Committee 1. Also on Committee 2 expenditures. American Resolve Policy Fund (Goede) also disbursed funds to JBest for purported fundraising services.",src:"noem_ashwood"},
+  {name:"South Dakota Trade Association",type:"Nonprofit (SD)",formed:"2023-04",head:"Luke Lindberg",notes:"Lindberg had no significant documented experience in agricultural trade, international commerce, or export policy. Received $600K (within ~1 month of formation) + $1M (Dec 2023) from GOED/Noem without competitive process.",src:"lindberg_trade"},
+  {name:"WinRed",type:"Fundraising Platform",notes:"National infrastructure used by Enterprise committees. 2022 fine: 13,879 unlawful texts in Maryland election ($20,250). Enforcement treated as cost of doing business. Minnesota-targeted deceptive solicitations. Keith Ellison enforcement proceedings April 2021.",src:"winred_fec"},
+  {name:"Rapid Deployment Inc.",type:"Federal Contractor (Alabama)",notes:"Awarded ~$44.97M in federal preparedness funding (HHS). Made political contributions via WinRed: $100K to Dare to Defend Our Rights PAC, $38,400 to NRCC, $1,700 to NRSC. Committees treasured by Kristi Broghammer.",src:"rapid_deploy"},
+  {name:"Make America Greater PAC / Victor Not Victim PAC",type:"Federal PAC",notes:"Received $116,816 from Ramaswamy's presidential committee. Initial treasurer Kirsten Quick; FEC address associated with Kevin and Kristi Broghammer. Amended June 2025 to rename and replace treasurer — continuity of Broghammer control. Became Ramaswamy gubernatorial funding vehicle.",src:"ramaswamy_pac"},
+  {name:"Haugen-Nelson Realty",type:"Real Estate / Patronage",head:"Joy Nelson",notes:"Employed Kassidy Peters after her appraiser license obtained under gubernatorial pressure. Financial connections to Noem family. Peters' employment coincided with GOED and Enterprise-aligned projects (Lewandowski/Yoho).",src:"hausgen_nelson"},
+  {name:"1776 Project PAC",type:"Federal PAC",treasurer:"Staci Goede",notes:"Transmitted 13,879 unlawful text messages in Maryland school-board election (Nov 1, 2022) without required disclaimers. Fined $20,250. Conduct continued and expanded after enforcement.",src:"goede_fec"},
+];
+
+const PATHWAYS = [
+  {title:"American Resolve Circular Flow → $80K to Noem",steps:["Donors: Frecka ($150K) + Boussard ($100K) + transferred funds → American Resolve Committee 2 (527, IRS) = $1.1M total","Committee 2 → transferred $232K to American Resolve Policy Fund (Committee 3, Goede treasurer)","American Policy Fund → $80K to Ashwood Strategies (registered to Goede's home; incorporated minutes after Policy Fund)","Ashwood Strategies → Noem (undisclosed on required federal financial disclosure forms)"]},
+  {title:"Ardleigh Impact Corp → Conservative PACs → Barrel Placements",steps:["Ardleigh Impact Corp (no commercial history, Delaware) receives funding","Ardleigh → $550K to Conservatives for American Excellence","Conservatives for American Excellence → $326,860 to Barrel Placements (weeks-old media vendor, no operating history)","Ardleigh → additional $400K (Mar 21, 2024) + $150K (Jul 15, 2024) to same committee","FlexPoint Media → $89,500 to AFC Victory Fund (contemporaneous with Ardleigh funding of same committee ecosystem)"]},
+  {title:"Leon Rachel Corp — $11.15M Disbursed (2024 Cycle)",steps:["Leon Rachel Corp (Goede, 501(c)(4), 7816 Rose Garden Lane) accumulates $11.15M","→ AIPAC $5M (largest grant)","→ Republican Jewish Coalition $3.25M (also received $1.2M in PAC contributions)","→ American Prosperity Alliance $1.5M","→ Common Sense Leadership Fund (Goede-controlled) $750K","→ Multiple conservative PACs and pro-Israel advocacy organizations"]},
+  {title:"COVID-19 Contract Routing → Political Brand Building",steps:["Noem authorizes ~$8M COVID relief funds for advertising emphasizing personal/political branding","Freedom Works Here: South Dakota Dept of Labor → Go West Media (Yoho/Lewandowski) — 'preferred' vendor designation predates RFP","Yoho as designated notice recipient on contracting documents; Lawrence & Schiller proposals accessed and misappropriated","Book purchase scheme: NRCC ~$122K (Not My First Rodeo) + SD GOP $17,523 (No Going Back, Sheahan era)","Public funds convert to Noem personal income (royalties) and political brand expansion"]},
+  {title:"Rapid Deployment Inc. — Pay-to-Play Circuit",steps:["Rapid Deployment Inc. (Alabama) receives ~$44.97M in federal preparedness funding (HHS)","Makes political contributions via WinRed: $100K Dare to Defend Our Rights PAC + $38,400 NRCC + $1,700 NRSC","Recipient committees administered/treasured by Kristi Broghammer","Temporal proximity between federal contract receipt and WinRed contributions reflects Enterprise's operational method"]},
+  {title:"Sheahan Income Concealment Circuit",steps:["American Resolve Policy Fund (Goede) pays Sheahan $50–99K (per Sheahan's financial disclosure)","Form 990 signed by Goede lists only 'travel expense' — no consulting payment for Sheahan reported","SD GOP (Sheahan as Exec Dir) reports ~$8K paid to Sheahan (FEC filings); Sheahan discloses $50–99K income — second unexplained gap","SD GOP simultaneously purchases $17,523 of Noem's book 'No Going Back' under Sheahan's leadership","Circular benefit: Enterprise payments to Sheahan → Sheahan directs party funds to Noem book purchases"]},
+];
+
+const COUNTS_DATA = [
+  {num:1,title:"Conspiracy to Commit Racketeering (RICO)",statute:"18 U.S.C. § 1962(d)",cat:"RACKETEERING"},
+  {num:2,title:"Participation in a Racketeering Enterprise (Substantive RICO)",statute:"18 U.S.C. § 1962(c)",cat:"RACKETEERING"},
+  {num:3,title:"Conspiracy to Defraud the United States",statute:"18 U.S.C. § 371",cat:"RACKETEERING"},
+  {num:4,title:"Bribery of Public Officials",statute:"18 U.S.C. § 201(b)",cat:"PUBLIC CORRUPTION"},
+  {num:5,title:"Illegal Gratuities to Public Officials",statute:"18 U.S.C. § 201(c)",cat:"PUBLIC CORRUPTION"},
+  {num:6,title:"Federal Program Bribery",statute:"18 U.S.C. § 666(a)(1)(B)",cat:"PUBLIC CORRUPTION"},
+  {num:7,title:"Conspiracy to Commit Federal Program Bribery",statute:"18 U.S.C. § 371",cat:"PUBLIC CORRUPTION"},
+  {num:8,title:"Hobbs Act Extortion (Under Color of Official Right)",statute:"18 U.S.C. § 1951",cat:"PUBLIC CORRUPTION"},
+  {num:9,title:"Mail Fraud",statute:"18 U.S.C. § 1341",cat:"FRAUD"},
+  {num:10,title:"Wire Fraud",statute:"18 U.S.C. § 1343",cat:"FRAUD"},
+  {num:11,title:"Honest Services Fraud",statute:"18 U.S.C. §§ 1341, 1343, 1346",cat:"FRAUD"},
+  {num:12,title:"Conspiracy to Commit Mail and Wire Fraud",statute:"18 U.S.C. § 1349",cat:"FRAUD"},
+  {num:13,title:"Scheme to Defraud Through Deprivation of Honest Services",statute:"18 U.S.C. § 1346",cat:"FRAUD"},
+  {num:14,title:"Money Laundering — Financial Transactions with Criminal Proceeds",statute:"18 U.S.C. § 1956(a)(1)",cat:"FINANCIAL CRIMES"},
+  {num:15,title:"Money Laundering — Concealment of Criminal Proceeds",statute:"18 U.S.C. § 1956(a)(1)(B)",cat:"FINANCIAL CRIMES"},
+  {num:16,title:"Monetary Transactions in Criminally Derived Property",statute:"18 U.S.C. § 1957",cat:"FINANCIAL CRIMES"},
+  {num:17,title:"Conspiracy to Commit Money Laundering",statute:"18 U.S.C. § 1956(h)",cat:"FINANCIAL CRIMES"},
+  {num:18,title:"Structuring Financial Transactions to Evade Reporting Requirements",statute:"31 U.S.C. § 5324",cat:"FINANCIAL CRIMES"},
+  {num:19,title:"Obstruction of Justice",statute:"18 U.S.C. § 1503",cat:"OBSTRUCTION"},
+  {num:20,title:"Witness Tampering",statute:"18 U.S.C. § 1512(b)",cat:"OBSTRUCTION"},
+  {num:21,title:"Witness Tampering — Intimidation or Corrupt Persuasion",statute:"18 U.S.C. § 1512(d)",cat:"OBSTRUCTION"},
+  {num:22,title:"Destruction, Alteration, or Falsification of Records in Federal Investigation",statute:"18 U.S.C. § 1519",cat:"OBSTRUCTION"},
+  {num:23,title:"False Statements to Federal Investigators",statute:"18 U.S.C. § 1001",cat:"OBSTRUCTION"},
+  {num:24,title:"Failure to Report Campaign Contributions and Expenditures",statute:"52 U.S.C. § 30104",cat:"CAMPAIGN FINANCE"},
+  {num:25,title:"Knowing and Willful Violation of the Federal Election Campaign Act",statute:"52 U.S.C. § 30109(d)",cat:"CAMPAIGN FINANCE"},
+  {num:26,title:"Conspiracy to Violate Federal Campaign Finance Laws",statute:"18 U.S.C. § 371",cat:"CAMPAIGN FINANCE"},
+  {num:27,title:"Tax Evasion",statute:"26 U.S.C. § 7201",cat:"TAX OFFENSES"},
+  {num:28,title:"Filing False Tax Returns",statute:"26 U.S.C. § 7206(1)",cat:"TAX OFFENSES"},
+  {num:29,title:"Conspiracy to Defraud the Internal Revenue Service",statute:"18 U.S.C. § 371",cat:"TAX OFFENSES"},
+  {num:30,title:"Theft of Trade Secrets",statute:"18 U.S.C. § 1832(a)",cat:"ECONOMIC ESPIONAGE"},
+  {num:31,title:"Conspiracy to Steal Trade Secrets",statute:"18 U.S.C. § 1832(a)(5)",cat:"ECONOMIC ESPIONAGE"},
+];
+
+// ---- RENDER FUNCTIONS ----
+let currentDefRole = 'all';
+
+function renderDefGrid(){
+  document.getElementById('def-grid').innerHTML = DEFENDANTS.map(d=>`
+    <div class="def-card" id="dc-${d.id}" onclick="toggleDef('${d.id}')" style="border-left-color:${RC[d.role]}" data-role="${d.role}" data-name="${d.name.toLowerCase()}">
+      <div class="def-card-top">
+        <div class="def-name">${d.name}</div>
+        ${d.fracture?'<span class="badge-frac">FRACTURE</span>':''}
+      </div>
+      <div class="def-role" style="color:${RC[d.role]}">${d.role} — ${d.layer}</div>
+      <div class="def-dome">${d.dome}</div>
+      <div class="def-body">
+        <div class="def-desc">${d.description}</div>
+        <div class="def-scores">
+          <div class="sc-block"><div class="sc-lbl">CATALYST</div><div class="sc-val" style="color:${d.catalyst>70?'var(--red)':'var(--yellow)'}">${d.catalyst}</div></div>
+          <div class="sc-block"><div class="sc-lbl">PJPI</div><div class="sc-val" style="color:${d.pjpi>35?'var(--red)':'var(--yellow)'}">${d.pjpi}</div></div>
+          <div class="sc-block"><div class="sc-lbl">STATUS</div><div class="sc-val" style="font-size:10px;color:${d.pjpi>35?'var(--red)':'var(--green)'}">${d.pjpi>35?'⚑ DISTORTION':'CLEAR'}</div></div>
+        </div>
+        <div class="def-links">
+          <div class="lnk-lbl">COUNTS CHARGED</div>
+          <div class="link-row">${d.counts.map(c=>`<span class="ni-tag" style="color:var(--yellow);border-color:rgba(245,200,66,0.2)">${c}</span>`).join('')}</div>
+          <div class="lnk-lbl" style="margin-top:10px">PUBLIC RECORD SOURCES</div>
+          <div class="link-row">${d.sources.map(s=>`<a class="src-link" href="${SOURCES[s].url}" target="_blank" rel="noopener">${SOURCES[s].label}</a>`).join('')}</div>
+        </div>
+        <div class="rel-label">RELATED ALLEGATIONS</div>
+        <div class="rel-tags">${d.allegations.map(a=>`<span class="rel-tag" onclick="goToAllegation('${a}');event.stopPropagation()">¶${a}</span>`).join('')}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterDefs(q){
+  const lq = q.toLowerCase();
+  document.querySelectorAll('.def-card').forEach(c=>{
+    const nameMatch = c.dataset.name.includes(lq);
+    const roleMatch = currentDefRole==='all'||c.dataset.role===currentDefRole;
+    c.classList.toggle('hidden',!(nameMatch&&roleMatch));
+  });
+}
+
+function filterDefRole(role, btn){
+  currentDefRole = role;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  filterDefs(document.getElementById('def-search').value);
+}
+
+function toggleDef(id){
+  document.getElementById('dc-'+id).classList.toggle('open');
+}
+
+function goToAllegation(para){
+  showView('allegations', document.querySelectorAll('.nav-btn')[2]);
+  setTimeout(()=>{
+    const el = document.getElementById('al-'+para.replace(/[^a-z0-9]/gi,'-'));
+    if(el){el.classList.add('open');el.scrollIntoView({behavior:'smooth',block:'center'});}
+  },150);
+}
+
+function renderFractal(){
+  document.getElementById('layer-tabs').innerHTML = FRACTAL_LAYERS.map((l,i)=>
+    `<button class="layer-tab ${i===0?'active':''}" onclick="showLayer(${i})">${l.scale} ${l.label}</button>`
+  ).join('');
+  showLayer(0);
+}
+
+function showLayer(i){
+  document.querySelectorAll('.layer-tab').forEach((t,idx)=>t.classList.toggle('active',idx===i));
+  const l=FRACTAL_LAYERS[i];
+  const ratio=(l.pressure/l.capacity).toFixed(2);
+  const frac=parseFloat(ratio)>2;
+  document.getElementById('layer-display').innerHTML=`
+    <div class="layer-panel">
+      <div class="lp-top">
+        <div><div class="lp-name">${l.label}</div><div class="lp-scale">SCALE: ${l.scale} — LAYER ${i+1} OF 6</div></div>
+        <div class="lp-pressure" style="color:${l.pressure>80?'var(--red)':'var(--yellow)'}">${l.pressure}</div>
+      </div>
+      <div class="lp-summary">${l.summary}</div>
+      <div class="metrics-grid">
+        <div class="metric-card"><div class="m-lbl">PRESSURE</div><div class="m-val" style="color:var(--red)">${l.pressure}</div><div class="m-bar-bg"><div class="m-bar" style="width:${l.pressure}%;background:var(--red)"></div></div></div>
+        <div class="metric-card"><div class="m-lbl">CAPACITY</div><div class="m-val" style="color:var(--green)">${l.capacity}</div><div class="m-bar-bg"><div class="m-bar" style="width:${l.capacity}%;background:var(--green)"></div></div></div>
+        <div class="metric-card"><div class="m-lbl">SHEAR</div><div class="m-val" style="color:var(--yellow)">${l.shear.toFixed(2)}</div><div class="m-bar-bg"><div class="m-bar" style="width:${l.shear*100}%;background:var(--yellow)"></div></div></div>
+      </div>
+      <div class="ratio-box" style="background:${frac?'rgba(255,79,79,0.06)':'rgba(0,229,160,0.06)'}">
+        <span style="color:var(--muted)">ratio = </span><span style="color:var(--text)">${l.pressure}/${l.capacity} = ${ratio}</span>
+        <span style="color:var(--muted);margin-left:8px">fracture = </span><span style="color:${frac?'var(--red)':'var(--green)'};font-weight:700">${frac?'TRUE':'FALSE'}</span>
+      </div>
+      <div class="nodes-lbl">ACTIVE NODES AT THIS LAYER</div>
+      <div class="nodes-list">${l.nodes.map(n=>`<div class="node-tag">${n}</div>`).join('')}</div>
+      <div class="lnk-lbl" style="margin-top:14px">SOURCE REFERENCES</div>
+      <div class="link-row">${l.sources.map(s=>`<a class="src-link" href="${SOURCES[s].url}" target="_blank" rel="noopener">${SOURCES[s].label}</a>`).join('')}</div>
+    </div>
+  `;
+}
+
+let currentAllegType = 'all';
+function renderAllegations(){
+  document.getElementById('alleg-list').innerHTML = ALLEGATIONS.map(a=>{
+    const safeId='al-'+a.para.replace(/[^a-z0-9]/gi,'-');
+    return `
+    <div class="alleg-card" id="${safeId}" onclick="toggleAlleg('${safeId}')" style="border-left-color:${evCol(a.evidence)}" data-type="${a.type}" data-label="${a.label.toLowerCase()}">
+      <div class="alleg-top">
+        <div><span class="alleg-para">¶${a.para}</span><span class="alleg-name">${a.label}</span></div>
+        <div class="alleg-tags">
+          <span class="badge-type">${a.type}</span>
+          <span class="ev-badge" style="color:${evCol(a.evidence)}">${evLabel(a.evidence)}</span>
+        </div>
+      </div>
+      <div class="alleg-body">
+        <div class="eq-lbl">ICF EQUATION OUTPUT</div>
+        <div class="eq-box">${a.equation}</div>
+        <div class="ni-lbl">NODES INVOLVED</div>
+        <div class="ni-list">${a.nodes.map(n=>`<div class="ni-tag">${n}</div>`).join('')}</div>
+        <div class="counts-lbl">COUNTS</div>
+        <div class="counts-list">${a.counts.map(c=>`<span class="count-chip">${c}</span>`).join('')}</div>
+        <div class="src-sec-lbl" style="margin-top:10px">PUBLIC RECORD SOURCES</div>
+        <div class="src-grid">${a.sources.map(s=>`<a class="src-link" href="${SOURCES[s].url}" target="_blank" rel="noopener">${SOURCES[s].label}</a>`).join('')}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterAllegs(q){
+  const lq = q.toLowerCase();
+  document.querySelectorAll('.alleg-card').forEach(c=>{
+    const lm = c.dataset.label.includes(lq)||c.id.includes(lq.replace(/[^a-z0-9]/gi,'-'));
+    const tm = currentAllegType==='all'||c.dataset.type.toLowerCase().includes(currentAllegType.toLowerCase());
+    c.classList.toggle('hidden',!(lm&&tm));
+  });
+}
+
+function filterAllegType(type, btn){
+  currentAllegType = type;
+  document.querySelectorAll('.filter-bar button').forEach(b=>{if(b.closest('#view-allegations'))b.classList.remove('active')});
+  btn.classList.add('active');
+  filterAllegs(document.getElementById('alleg-search').value);
+}
+
+function toggleAlleg(id){document.getElementById(id).classList.toggle('open');}
+
+function renderEntities(){
+  document.getElementById('entity-grid').innerHTML = ENTITIES.map(e=>`
+    <div class="entity-card">
+      <div class="ent-name">${e.name}</div>
+      <div class="ent-type">${e.type}</div>
+      <div class="ent-notes">${e.notes}</div>
+      ${e.ein?`<div class="ent-meta">EIN / FEC ID: ${e.ein}</div>`:''}
+      ${e.formed?`<div class="ent-meta">FORMED: ${e.formed}</div>`:''}
+      ${e.treasurer?`<div class="ent-meta">TREASURER: ${e.treasurer}</div>`:''}
+      ${e.head?`<div class="ent-meta">HEAD: ${e.head}</div>`:''}
+      ${e.address?`<div class="ent-meta">ADDRESS: ${e.address}</div>`:''}
+      ${e.src?`<div style="margin-top:8px"><a class="src-link" href="${SOURCES[e.src].url}" target="_blank" rel="noopener">${SOURCES[e.src].label}</a></div>`:''}
+    </div>
+  `).join('');
+}
+
+function renderPathways(){
+  document.getElementById('pathway-list').innerHTML = PATHWAYS.map(p=>`
+    <div class="pathway-card">
+      <div class="pw-title">${p.title}</div>
+      <div class="pw-steps">${p.steps.map((s,i)=>`
+        <div class="pw-step">
+          <span class="pw-arrow">${i===0?'►':'↓'}</span>
+          <span>${s}</span>
+        </div>`).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderScores(){
+  const sorted=[...DEFENDANTS].sort((a,b)=>b.catalyst-a.catalyst);
+  document.getElementById('defs-list').innerHTML = sorted.map(d=>`
+    <div class="def-row" style="border-left-color:${RC[d.role]}">
+      <div class="dr-top">
+        <div>
+          <span class="dr-name">${d.name}</span>
+          <span class="dr-role" style="color:${RC[d.role]}">${d.role}</span>
+          <span class="dr-dome">${d.dome}</span>
+        </div>
+        ${d.fracture?'<span class="badge-frac">FRACTURE NODE</span>':''}
+      </div>
+      <div class="dr-desc">${d.description.substring(0,180)}…</div>
+      <div class="score-grid">
+        <div class="sc-cell"><div class="sc-cell-lbl">CATALYST</div><div class="sc-cell-val" style="color:${d.catalyst>70?'var(--red)':'var(--yellow)'}">${d.catalyst}</div></div>
+        <div class="sc-cell"><div class="sc-cell-lbl">PJPI</div><div class="sc-cell-val" style="color:${d.pjpi>35?'var(--red)':'var(--yellow)'}">${d.pjpi}</div></div>
+        <div class="sc-cell"><div class="sc-cell-lbl">DISTORTION</div><div class="sc-cell-val" style="color:${d.pjpi>35?'var(--red)':'var(--green)'};">${d.pjpi>35?'⚑ TRUE':'CLEAR'}</div></div>
+        <div class="sc-cell"><div class="sc-cell-lbl">LAYER</div><div class="sc-cell-val" style="color:var(--muted);font-size:9px">${d.layer}</div></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderCounts(){
+  const cats = [...new Set(COUNTS_DATA.map(c=>c.cat))];
+  document.getElementById('counts-grid').innerHTML = COUNTS_DATA.map(c=>`
+    <div class="count-card">
+      <div class="count-num">COUNT ${c.num}</div>
+      <div class="count-title">${c.title}</div>
+      <div class="count-statute">${c.statute}</div>
+      <div class="count-cat">${c.cat}</div>
+    </div>
+  `).join('');
+}
+
+function showView(id, btn){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('view-'+id).classList.add('active');
+  if(btn) btn.classList.add('active');
+}
+
+// INIT
+renderDefGrid();
+renderFractal();
+renderAllegations();
+renderEntities();
+renderPathways();
+renderScores();
+renderCounts();
+
+function toggleTheme(){
+  const body = document.body;
+  const btn = document.getElementById('theme-btn');
+  const isLight = body.classList.toggle('light-mode');
+  btn.textContent = isLight ? '☽ DARK MODE' : '☀ LIGHT MODE';
+  localStorage.setItem('icf-theme', isLight ? 'light' : 'dark');
+}
+// Restore saved preference
+(function(){
+  const saved = localStorage.getItem('icf-theme');
+  if(saved === 'light'){
+    document.body.classList.add('light-mode');
+    document.addEventListener('DOMContentLoaded', ()=>{
+      const btn = document.getElementById('theme-btn');
+      if(btn) btn.textContent = '☽ DARK MODE';
+    });
+  }
+})();
+</script>
+
+</body>
+</html>
